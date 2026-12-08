@@ -558,7 +558,7 @@ end;
 $$;
 
 revoke all on all tables in schema public from anon, authenticated;
-grant select on public.game_sessions, public.participants, public.answers, public.group_assignments
+grant select on public.organizers, public.game_sessions, public.participants, public.answers, public.group_assignments
   to authenticated;
 
 revoke all on all functions in schema public from public, anon, authenticated;
