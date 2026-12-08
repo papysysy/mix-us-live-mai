@@ -1,0 +1,313 @@
+import { useCallback, useEffect, useState } from "react";
+import { supabase } from "../lib/supabase";
+import { useGameSession } from "../hooks/useGameSession";
+import { useServerClock } from "../hooks/useServerClock";
+import { questions } from "../questions";
+import type { Answer, Participant as ParticipantRecord } from "../types";
+import { Card, Page, QuestionTimer, Spinner, Status } from "./Shared";
+
+export default function Participant({ sessionId }: { sessionId: string }) {
+  const { session, loading: sessionLoading, error: sessionError } =
+    useGameSession(sessionId);
+  const { now, synced } = useServerClock();
+  const [participant, setParticipant] = useState<ParticipantRecord | null>(null);
+  const [nickname, setNickname] = useState("");
+  const [answer, setAnswer] = useState<Answer | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [connectionError, setConnectionError] = useState<string | null>(null);
+
+  const loadParticipant = useCallback(async () => {
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    if (authError) throw authError;
+    if (!authData.user) return;
+
+    const { data, error } = await supabase
+      .from("participants")
+      .select("*")
+      .eq("id", authData.user.id)
+      .eq("session_id", sessionId)
+      .maybeSingle();
+    if (error) throw error;
+    setParticipant(data);
+  }, [sessionId]);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function authenticate() {
+      try {
+        const { data, error } = await supabase.auth.getSession();
+        if (error) throw error;
+        if (!data.session) {
+          const { error: anonymousError } =
+            await supabase.auth.signInAnonymously();
+          if (anonymousError) throw anonymousError;
+        }
+        if (!cancelled) await loadParticipant();
+      } catch (error) {
+        if (!cancelled) {
+          setConnectionError(
+            error instanceof Error ? error.message : "Connexion au jeu impossible.",
+          );
+        }
+      }
+    }
+    void authenticate();
+    return () => {
+      cancelled = true;
+    };
+  }, [loadParticipant]);
+
+  useEffect(() => {
+    if (!session || session.state !== "running") return;
+    const timer = window.setInterval(() => {
+      void supabase.rpc("advance_game_session", { p_session_id: sessionId });
+    }, 750);
+    return () => window.clearInterval(timer);
+  }, [session, sessionId]);
+
+  useEffect(() => {
+    async function loadOwnAnswer() {
+      if (!participant || !session || session.state !== "running") {
+        setAnswer(null);
+        return;
+      }
+      const { data, error } = await supabase
+        .from("answers")
+        .select("*")
+        .eq("session_id", sessionId)
+        .eq("participant_id", participant.id)
+        .eq("question_index", session.question_index)
+        .maybeSingle();
+      if (error) {
+        setConnectionError(error.message);
+      } else {
+        setAnswer(data);
+      }
+    }
+    void loadOwnAnswer();
+  }, [participant, session, sessionId]);
+
+  async function join() {
+    setBusy(true);
+    setConnectionError(null);
+    const { data, error } = await supabase.rpc("join_game_session", {
+      p_session_id: sessionId,
+      p_nickname: nickname,
+    });
+    setBusy(false);
+    if (error) {
+      setConnectionError(error.message);
+      return;
+    }
+    if (!data) {
+      setConnectionError("L’inscription n’a pas pu être confirmée.");
+      return;
+    }
+    await loadParticipant();
+  }
+
+  async function submit(choice: 0 | 1) {
+    if (!session || answer) return;
+    setBusy(true);
+    setConnectionError(null);
+    const { data, error } = await supabase.rpc("submit_answer", {
+      p_session_id: sessionId,
+      p_question_index: session.question_index,
+      p_choice: choice,
+    });
+    setBusy(false);
+    if (error) {
+      setConnectionError(
+        error.message.includes("deadline")
+          ? "Le délai est terminé. Cette réponse n’a pas été prise en compte."
+          : error.message,
+      );
+      return;
+    }
+    if (!data) return;
+    const { data: saved } = await supabase
+      .from("answers")
+      .select("*")
+      .eq("id", Number(data))
+      .maybeSingle();
+    setAnswer(saved);
+  }
+
+  if (!sessionId) {
+    return (
+      <Page>
+        <Card>
+          <h1>Il manque le lien de session</h1>
+          <p>Scannez le QR code affiché par l’organisateur.</p>
+        </Card>
+      </Page>
+    );
+  }
+
+  if (sessionLoading || !session) {
+    return (
+      <Page>
+        <Card>
+          {sessionError ? (
+            <Status tone="error">{sessionError}</Status>
+          ) : (
+            <Spinner label="Recherche de la partie…" />
+          )}
+        </Card>
+      </Page>
+    );
+  }
+
+  if (!participant && session.state !== "waiting") {
+    return (
+      <Page>
+        <Card>
+          <h1>La partie a déjà commencé</h1>
+          <p>Les nouvelles inscriptions sont fermées. Restez avec l’organisateur pour la prochaine session.</p>
+        </Card>
+      </Page>
+    );
+  }
+
+  if (!participant) {
+    return (
+      <Page>
+        <header className="brand">
+          <span className="brand__dot" aria-hidden="true" />
+          Éclats en direct
+        </header>
+        <Card>
+          <p className="eyebrow">Vous êtes au bon endroit</p>
+          <h1>Entrez dans la partie</h1>
+          <p>Choisissez un pseudo reconnaissable. Il apparaîtra à l’écran principal.</p>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              void join();
+            }}
+          >
+            <label htmlFor="nickname">Votre pseudo</label>
+            <input
+              id="nickname"
+              value={nickname}
+              onChange={(event) => setNickname(event.target.value)}
+              minLength={2}
+              maxLength={30}
+              autoComplete="nickname"
+              required
+              autoFocus
+              placeholder="Ex. Alex"
+            />
+            <button className="button button--primary" disabled={busy || nickname.trim().length < 2}>
+              {busy ? "Inscription…" : "Rejoindre"}
+            </button>
+          </form>
+          {connectionError && <Status tone="error">{connectionError}</Status>}
+        </Card>
+      </Page>
+    );
+  }
+
+  if (session.state === "waiting") {
+    return (
+      <Page>
+        <Card className="centered">
+          <div className="avatar" aria-hidden="true">{participant.nickname.slice(0, 1).toUpperCase()}</div>
+          <p className="eyebrow">Vous êtes inscrit</p>
+          <h1>Bienvenue, {participant.nickname} !</h1>
+          <p>L’écran principal lancera bientôt les questions pour tout le monde.</p>
+          <Spinner label="En attente de l’organisateur…" />
+          {!synced && <Status tone="warning">Synchronisation de l’heure en cours. Les questions attendront l’horloge serveur.</Status>}
+        </Card>
+      </Page>
+    );
+  }
+
+  if (session.state === "finished") {
+    return (
+      <Page>
+        <Card className="centered">
+          <p className="eyebrow">Session terminée</p>
+          <h1>Merci d’avoir joué !</h1>
+          <p>Demandez à l’organisateur d’afficher les groupes.</p>
+        </Card>
+      </Page>
+    );
+  }
+
+  if (session.state === "results") {
+    return (
+      <Page>
+        <Card className="centered">
+          <p className="eyebrow">Quiz terminé</p>
+          <h1>Vos réponses sont enregistrées</h1>
+          <p>L’organisateur constitue maintenant les cinq groupes équilibrés.</p>
+          <Status>Les réponses individuelles restent privées.</Status>
+        </Card>
+      </Page>
+    );
+  }
+
+  const question = questions[session.question_index];
+  const startMs = session.question_started_at
+    ? new Date(session.question_started_at).getTime()
+    : 0;
+  const endMs = session.question_ends_at
+    ? new Date(session.question_ends_at).getTime()
+    : 0;
+  const isCountingDown = now < startMs;
+  const isOpen = now >= startMs && now < endMs;
+
+  if (!question) {
+    return (
+      <Page><Card><Status tone="error">Question introuvable dans la version de l’application.</Status></Card></Page>
+    );
+  }
+
+  return (
+    <Page>
+      <header className="participant-progress">
+        <span>Question {session.question_index + 1} sur {questions.length}</span>
+        <span className={synced ? "connection connection--ok" : "connection"}>
+          {synced ? "Synchronisé" : "Synchronisation…"}
+        </span>
+      </header>
+      <Card className="question-card">
+        {isCountingDown ? (
+          <div className="launch-countdown" aria-live="polite">
+            <p className="eyebrow">Préparez-vous</p>
+            <strong>{Math.max(1, Math.ceil((startMs - now) / 1000))}</strong>
+            <p>La première question arrive pour tout le monde.</p>
+          </div>
+        ) : (
+          <>
+            <QuestionTimer remainingMs={endMs - now} label="Temps restant" />
+            <h1 className="question-title">{question.text}</h1>
+            <div className="answers">
+              {question.choices.map((choice, index) => (
+                <button
+                  key={choice}
+                  className={`answer answer--${index === 0 ? "a" : "b"}`}
+                  disabled={busy || !isOpen || Boolean(answer)}
+                  onClick={() => void submit(index as 0 | 1)}
+                >
+                  <span className="answer__letter">{index === 0 ? "A" : "B"}</span>
+                  <span>{choice}</span>
+                </button>
+              ))}
+            </div>
+            {answer && (
+              <Status tone="success">
+                Réponse enregistrée — en attente de la prochaine question.
+              </Status>
+            )}
+            {!answer && !isOpen && (
+              <Status tone="warning">Le temps est écoulé. Cette question est enregistrée sans réponse.</Status>
+            )}
+          </>
+        )}
+        {connectionError && <Status tone="error">{connectionError}</Status>}
+      </Card>
+    </Page>
+  );
+}
