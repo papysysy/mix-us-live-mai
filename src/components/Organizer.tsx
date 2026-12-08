@@ -185,7 +185,11 @@ export default function Organizer() {
   useEffect(() => {
     if (!sessionId || session?.state !== "running") return;
     const timer = window.setInterval(() => {
-      void supabase.rpc("advance_game_session", { p_session_id: sessionId });
+      void supabase
+        .rpc("advance_game_session", { p_session_id: sessionId })
+        .then(({ error }) => {
+          if (error) setError("La progression est en cours de reconnexion. Rechargement automatique dans quelques secondes.");
+        });
     }, 750);
     return () => window.clearInterval(timer);
   }, [session?.state, sessionId]);

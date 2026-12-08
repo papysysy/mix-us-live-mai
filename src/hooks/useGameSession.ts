@@ -28,6 +28,14 @@ export function useGameSession(sessionId: string | null) {
     void reload();
     if (!sessionId) return;
 
+    const syncTimer = window.setInterval(() => void reload(), 2_000);
+    const syncWhenVisible = () => {
+      if (document.visibilityState === "visible") void reload();
+    };
+    window.addEventListener("online", reload);
+    window.addEventListener("focus", syncWhenVisible);
+    document.addEventListener("visibilitychange", syncWhenVisible);
+
     const channel = supabase
       .channel(`session-${sessionId}`)
       .on(
@@ -47,6 +55,10 @@ export function useGameSession(sessionId: string | null) {
       .subscribe();
 
     return () => {
+      window.clearInterval(syncTimer);
+      window.removeEventListener("online", reload);
+      window.removeEventListener("focus", syncWhenVisible);
+      document.removeEventListener("visibilitychange", syncWhenVisible);
       void supabase.removeChannel(channel);
     };
   }, [reload, sessionId]);

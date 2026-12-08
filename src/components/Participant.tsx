@@ -60,7 +60,11 @@ export default function Participant({ sessionId }: { sessionId: string }) {
   useEffect(() => {
     if (!session || session.state !== "running") return;
     const timer = window.setInterval(() => {
-      void supabase.rpc("advance_game_session", { p_session_id: sessionId });
+      void supabase
+        .rpc("advance_game_session", { p_session_id: sessionId })
+        .then(({ error }) => {
+          if (error) setConnectionError("La progression est en cours de reconnexion. Votre réponse reste conservée.");
+        });
     }, 750);
     return () => window.clearInterval(timer);
   }, [session, sessionId]);
