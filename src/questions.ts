@@ -109,5 +109,10 @@ export const questions: readonly Question[] = [{
     id: "tong_doudoune",
     text: "Tu préfères…",
     choices: ["Des tongs en hiver", "Une doudoune en été"],
+  },
+  {
+    id: "merci",
+    text: "On dit merci qui ?",
+    choices: ["Merci Sylvain", "Merci Copilot"],
   }
 ];
