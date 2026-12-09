@@ -30,6 +30,18 @@ jobs:
       - name: Installer les dépendances
         run: npm ci
 
+      - name: Vérifier la configuration Supabase
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          test -n "$VITE_SUPABASE_URL" || (echo "Secret manquant : VITE_SUPABASE_URL" && exit 1)
+          test -n "$VITE_SUPABASE_ANON_KEY" || (echo "Secret manquant : VITE_SUPABASE_ANON_KEY" && exit 1)
+          case "$VITE_SUPABASE_URL" in
+            https://*.supabase.co) ;;
+            *) echo "VITE_SUPABASE_URL doit être une URL https://<projet>.supabase.co" && exit 1 ;;
+          esac
+
       - name: Construire
         run: npm run build
         env:
