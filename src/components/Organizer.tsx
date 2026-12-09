@@ -346,7 +346,7 @@ export default function Organizer() {
         <Card className="hero-card">
           <p className="eyebrow">Espace organisateur</p>
           <h1>Une nouvelle énergie commence ici</h1>
-          <p>Le jeu contient {questions.length} questions de 10 secondes. Une seule session active est autorisée.</p>
+          <p>Le jeu contient {questions.length} questions de 7 secondes. Une seule session active est autorisée.</p>
           <button className="button button--primary button--large" disabled={busy} onClick={() => void createSession()}>
             {busy ? "Création…" : "Créer une session"}
           </button>

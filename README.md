@@ -1,6 +1,6 @@
 # Éclats en direct
 
-Application web française, mobile d’abord, pour un quiz collectif synchronisé. Les participants rejoignent une session par QR code, répondent à 8 à 10 questions de 10 secondes, puis l’organisateur peut constituer exactement cinq groupes équilibrés.
+Application web française, mobile d’abord, pour un quiz collectif synchronisé. Les participants rejoignent une session par QR code, répondent à 8 à 10 questions de 7 secondes, puis l’organisateur peut constituer exactement cinq groupes équilibrés.
 
 ## Principes
 
@@ -106,12 +106,21 @@ Pour un domaine personnalisé, modifiez `VITE_GITHUB_PAGES_BASE` et le workflow.
 
 1. L’organisateur se connecte, crée la session et projette le grand QR code.
 2. Les participants scannent le QR, reçoivent une identité anonyme Supabase, choisissent un pseudo et rejoignent.
-3. Le démarrage enregistre une échéance commune trois secondes plus tard, puis la première question pendant 10 secondes.
-4. Chaque question reste ouverte 10 secondes, même si tous les participants ont répondu.
+3. Le démarrage enregistre une échéance commune trois secondes plus tard, puis la première question pendant 7 secondes.
+4. Chaque question reste ouverte 7 secondes, même si tous les participants ont répondu.
 5. Après l’échéance, PostgreSQL ajoute une ligne « sans réponse » aux personnes concernées, puis passe à une transition commune de deux secondes.
 6. L’organisateur voit les résultats agrégés. Les choix d’une personne ne sont jamais exposés aux autres participants.
 7. Avec au moins cinq personnes, il lance le calcul des cinq groupes.
 8. Il termine puis confirme la réinitialisation définitive de la session.
+
+## Temps de réponse stockés
+
+Pour chaque réponse acceptée, PostgreSQL enregistre :
+
+- `answered_at` : l’horodatage serveur de réception ;
+- `response_ms` : le nombre de millisecondes entre le début partagé de la question et la réception.
+
+Ces valeurs sont calculées côté serveur, jamais fournies ou calculées par le téléphone. Une réponse reçue tardivement est refusée. Les lignes sans réponse conservent ces champs à `null`.
 
 ## Méthode de répartition
 

@@ -288,7 +288,7 @@ begin
   set state = 'running',
       question_index = 0,
       question_started_at = v_start,
-      question_ends_at = v_start + interval '10 seconds',
+      question_ends_at = v_start + interval '7 seconds',
       started_at = clock_timestamp(),
       updated_at = clock_timestamp()
   where id = p_session_id;
@@ -435,7 +435,7 @@ begin
     update public.game_sessions
     set question_index = question_index + 1,
         question_started_at = v_next_start,
-        question_ends_at = v_next_start + interval '10 seconds',
+        question_ends_at = v_next_start + interval '7 seconds',
         updated_at = clock_timestamp()
     where id = p_session_id
     returning * into v_session;
