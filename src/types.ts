@@ -2,6 +2,7 @@ export type SessionState = "waiting" | "running" | "results" | "finished";
 
 export type GameSession = {
   id: string;
+  session_code: string;
   state: SessionState;
   question_index: number;
   question_started_at: string | null;
@@ -75,6 +76,10 @@ export type Database = {
       get_server_time: {
         Args: Record<string, never>;
         Returns: string;
+      };
+      find_game_session_by_code: {
+        Args: { p_code: string };
+        Returns: string | null;
       };
       is_organizer: {
         Args: Record<string, never>;

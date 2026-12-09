@@ -5,6 +5,7 @@ import { supabase } from "../lib/supabase";
 import { useGameSession } from "../hooks/useGameSession";
 import { useServerClock } from "../hooks/useServerClock";
 import { questions } from "../questions";
+import { groupNames } from "../groupNames";
 import type {
   Answer,
   GroupAssignment,
@@ -17,14 +18,6 @@ function publicJoinUrl(sessionId: string) {
   url.search = new URLSearchParams({ session: sessionId }).toString();
   return url.toString();
 }
-
-const groupNames = [
-  "Lucky Luke",
-  "Mainstream",
-  "Atypiques",
-  "Les abstentionnistes",
-  "Les équilibristes",
-] as const;
 
 export default function Organizer() {
   const [user, setUser] = useState<User | null>(null);
@@ -390,6 +383,10 @@ export default function Organizer() {
         <div className="organizer-grid">
           <Card className="qr-card">
             <p className="eyebrow">Scannez pour rejoindre</p>
+            <div className="session-code" aria-label={`Code de session ${session.session_code}`}>
+              <span>Ou saisissez ce code</span>
+              <strong>{session.session_code}</strong>
+            </div>
             <div className="qr-wrap">
               <QRCodeSVG
                 value={joinUrl}

@@ -9,6 +9,7 @@ create table if not exists public.organizers (
 
 create table if not exists public.game_sessions (
   id uuid primary key default gen_random_uuid(),
+  session_code text not null default upper(substr(encode(gen_random_bytes(3), 'hex'), 1, 6)),
   state text not null default 'waiting'
     check (state in ('waiting', 'running', 'results', 'finished')),
   question_count integer not null check (question_count between 1 and 50),
@@ -25,8 +26,12 @@ create table if not exists public.game_sessions (
     or question_ends_at is null
     or question_ends_at > question_started_at
   ),
-  check (question_index < question_count)
+  check (question_index < question_count),
+  check (session_code ~ '^[A-F0-9]{6}$')
 );
+
+create unique index if not exists unique_session_code
+  on public.game_sessions (session_code);
 
 create unique index if not exists one_active_game_session
   on public.game_sessions ((true))
@@ -178,6 +183,20 @@ security definer
 set search_path = public, auth
 as $$
   select clock_timestamp();
+$$;
+
+create or replace function public.find_game_session_by_code(p_code text)
+returns uuid
+language sql
+stable
+security definer
+set search_path = public, auth
+as $$
+  select id
+  from public.game_sessions
+  where session_code = upper(btrim(p_code))
+    and state = 'waiting'
+  limit 1;
 $$;
 
 create or replace function public.create_game_session(p_question_count integer)
@@ -682,6 +701,7 @@ grant select on public.organizers, public.game_sessions, public.participants, pu
 
 revoke all on all functions in schema public from public, anon, authenticated;
 grant execute on function public.get_server_time() to anon, authenticated;
+grant execute on function public.find_game_session_by_code(text) to anon, authenticated;
 grant execute on function public.is_organizer() to authenticated;
 grant execute on function public.create_game_session(integer) to authenticated;
 grant execute on function public.join_game_session(uuid, text) to authenticated;

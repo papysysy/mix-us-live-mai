@@ -3,6 +3,7 @@ import { supabase } from "../lib/supabase";
 import { useGameSession } from "../hooks/useGameSession";
 import { useServerClock } from "../hooks/useServerClock";
 import { questions } from "../questions";
+import { getGroupDescription, getGroupName } from "../groupNames";
 import type { Answer, Participant as ParticipantRecord } from "../types";
 import { Card, Page, QuestionTimer, Spinner, Status } from "./Shared";
 
@@ -13,6 +14,7 @@ export default function Participant({ sessionId }: { sessionId: string }) {
   const [participant, setParticipant] = useState<ParticipantRecord | null>(null);
   const [nickname, setNickname] = useState("");
   const [answer, setAnswer] = useState<Answer | null>(null);
+  const [groupNumber, setGroupNumber] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [connectionError, setConnectionError] = useState<string | null>(null);
 
@@ -89,6 +91,55 @@ export default function Participant({ sessionId }: { sessionId: string }) {
       }
     }
     void loadOwnAnswer();
+  }, [participant, session, sessionId]);
+
+  useEffect(() => {
+    if (
+      !participant ||
+      !session ||
+      (session.state !== "results" && session.state !== "finished")
+    ) {
+      setGroupNumber(null);
+      return;
+    }
+
+    let active = true;
+    const loadGroup = async () => {
+      const { data, error } = await supabase
+        .from("group_assignments")
+        .select("group_number")
+        .eq("session_id", sessionId)
+        .eq("participant_id", participant.id)
+        .maybeSingle();
+      if (!active) return;
+      if (error) {
+        setConnectionError(error.message);
+        return;
+      }
+      setGroupNumber(data?.group_number ?? null);
+    };
+
+    void loadGroup();
+    const channel = supabase
+      .channel(`my-group-${sessionId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "group_assignments",
+          filter: `participant_id=eq.${participant.id}`,
+        },
+        () => void loadGroup(),
+      )
+      .subscribe();
+    const fallback = window.setInterval(() => void loadGroup(), 2_000);
+
+    return () => {
+      active = false;
+      window.clearInterval(fallback);
+      void supabase.removeChannel(channel);
+    };
   }, [participant, session, sessionId]);
 
   async function join() {
@@ -232,8 +283,19 @@ export default function Participant({ sessionId }: { sessionId: string }) {
       <Page>
         <Card className="centered">
           <p className="eyebrow">Session terminée</p>
-          <h1>Merci d’avoir joué !</h1>
-          <p>Demandez à l’organisateur d’afficher les groupes.</p>
+          {groupNumber ? (
+            <>
+              <div className="result-group-number" aria-hidden="true">{groupNumber}</div>
+              <h1>Vous êtes dans « {getGroupName(groupNumber)} »</h1>
+              <p>{getGroupDescription(groupNumber)}</p>
+              <Status tone="success">Merci d’avoir joué ! Rejoignez ce groupe avec les autres participants.</Status>
+            </>
+          ) : (
+            <>
+              <h1>Merci d’avoir joué !</h1>
+              <p>Votre groupe n’a pas été créé ou n’est pas encore disponible.</p>
+            </>
+          )}
         </Card>
       </Page>
     );
@@ -244,9 +306,22 @@ export default function Participant({ sessionId }: { sessionId: string }) {
       <Page>
         <Card className="centered">
           <p className="eyebrow">Quiz terminé</p>
-          <h1>Vos réponses sont enregistrées</h1>
-          <p>L’organisateur constitue maintenant les cinq groupes équilibrés.</p>
+          {groupNumber ? (
+            <>
+              <div className="result-group-number" aria-hidden="true">{groupNumber}</div>
+              <h1>Votre groupe : {getGroupName(groupNumber)}</h1>
+              <p>{getGroupDescription(groupNumber)}</p>
+              <Status tone="success">C’est votre groupe. L’écran de l’organisateur affiche tous les participants.</Status>
+            </>
+          ) : (
+            <>
+              <h1>Vos réponses sont enregistrées</h1>
+              <p>L’organisateur constitue maintenant les cinq groupes.</p>
+              <Spinner label="En attente de votre attribution…" />
+            </>
+          )}
           <Status>Les réponses individuelles restent privées.</Status>
+          {connectionError && <Status tone="error">{connectionError}</Status>}
         </Card>
       </Page>
     );

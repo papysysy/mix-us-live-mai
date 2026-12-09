@@ -105,13 +105,20 @@ Pour un domaine personnalisé, modifiez `VITE_GITHUB_PAGES_BASE` et le workflow.
 ## Parcours d’une partie
 
 1. L’organisateur se connecte, crée la session et projette le grand QR code.
-2. Les participants scannent le QR, reçoivent une identité anonyme Supabase, choisissent un pseudo et rejoignent.
-3. Le démarrage enregistre une échéance commune trois secondes plus tard, puis la première question pendant 7 secondes.
-4. Chaque question reste ouverte 7 secondes, même si tous les participants ont répondu.
-5. Après l’échéance, PostgreSQL ajoute une ligne « sans réponse » aux personnes concernées, puis passe à une transition commune de deux secondes.
-6. L’organisateur voit les résultats agrégés. Les choix d’une personne ne sont jamais exposés aux autres participants.
-7. Avec au moins cinq personnes, il lance le calcul des cinq groupes.
-8. Il termine puis confirme la réinitialisation définitive de la session.
+2. L’organisateur affiche aussi un code court de six caractères. Les participants peuvent soit scanner le QR code, soit saisir ce code sur la page d’accueil.
+3. Ils reçoivent une identité anonyme Supabase, choisissent un pseudo et rejoignent.
+4. Le démarrage enregistre une échéance commune trois secondes plus tard, puis la première question pendant 7 secondes.
+5. Chaque question reste ouverte 7 secondes, même si tous les participants ont répondu.
+6. Après l’échéance, PostgreSQL ajoute une ligne « sans réponse » aux personnes concernées, puis passe à une transition commune de deux secondes.
+7. L’organisateur voit les résultats agrégés. Les choix d’une personne ne sont jamais exposés aux autres participants.
+8. Avec au moins cinq personnes, il lance le calcul des cinq groupes.
+9. Dès que les groupes sont créés, chaque participant voit sur son propre écran uniquement son groupe et son nom. L’organisateur voit simultanément les cinq listes complètes.
+10. Il termine puis confirme la réinitialisation définitive de la session.
+
+Pour ajouter le code court à une base Supabase déjà installée, exécutez
+[`supabase/add-session-code.sql`](supabase/add-session-code.sql). Le code ne permet
+de retrouver que les sessions encore en attente ; il n’autorise pas les nouvelles
+inscriptions après le démarrage.
 
 ## Temps de réponse stockés
 

@@ -1,9 +1,14 @@
+import { useState } from "react";
 import Organizer from "./components/Organizer";
 import Participant from "./components/Participant";
+import SessionEntry from "./components/SessionEntry";
 import { Card, Page, Status } from "./components/Shared";
 import { isSupabaseConfigured } from "./lib/supabase";
 
 export default function App() {
+  const params = new URLSearchParams(window.location.search);
+  const [sessionId, setSessionId] = useState(params.get("session") ?? "");
+
   if (!isSupabaseConfigured) {
     return (
       <Page>
@@ -22,7 +27,9 @@ export default function App() {
     );
   }
 
-  const params = new URLSearchParams(window.location.search);
   if (params.has("organisateur")) return <Organizer />;
-  return <Participant sessionId={params.get("session") ?? ""} />;
+  if (!sessionId) {
+    return <SessionEntry onSessionFound={setSessionId} />;
+  }
+  return <Participant sessionId={sessionId} />;
 }
