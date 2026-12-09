@@ -124,14 +124,31 @@ Ces valeurs sont calculées côté serveur, jamais fournies ou calculées par le
 
 ## Méthode de répartition
 
-La méthode est simple, déterministe et n’utilise ni IA ni service externe :
+La méthode est simple, déterministe et n’utilise ni IA ni service externe. Elle
+crée exactement cinq groupes portant les noms :
 
-1. chaque participant reçoit un profil composé, dans l’ordre, de ses choix (`0`, `1`) ou de `x` lorsqu’il n’a pas répondu ;
-2. son temps moyen de réponse, arrondi par tranche d’une seconde, sert de départage ;
-3. l’identifiant Supabase fixe l’ordre lorsque les profils restent identiques ;
-4. les profils voisins sont distribués tour à tour dans les groupes 1 à 5.
+1. **Lucky Luke** : les temps moyens de réponse les plus courts ;
+2. **Les gens biens** : parmi les personnes restantes, celles qui ont le plus
+   répondu au choix 1 ;
+3. **Ceux qui se trompent** : parmi les personnes restantes, celles qui ont le
+   plus répondu au choix 2 ;
+4. **Les abstentionnistes** : parmi les personnes restantes après Lucky Luke,
+   celles qui ont le plus de questions sans réponse ;
+5. **Les autres** : toutes les personnes restantes.
 
-Les tailles diffèrent donc au maximum d’une personne. Cette distribution cherche de la diversité, mais elle ne constitue pas une analyse psychologique ou scientifique. Avec moins de cinq participants, la fonction SQL refuse le calcul et aucun groupe n’est créé.
+Les affectations sont traitées dans cet ordre : Lucky Luke, abstentionnistes,
+choix 1, choix 2, puis les autres. Cela évite qu’une même personne occupe deux
+catégories. À critères égaux, l’identifiant participant fixe l’ordre afin que le
+résultat reste reproductible.
+
+La capacité de chaque groupe est calculée au départ, avec une répartition équilibrée
+des personnes supplémentaires. Les tailles diffèrent donc au maximum d’une
+personne. Par exemple, 25 personnes produisent cinq groupes de cinq.
+
+Les choix 1 et 2 ne représentent pas des réponses objectivement bonnes ou
+mauvaises ; les noms sont ludiques. Cette répartition ne constitue pas une analyse
+psychologique ou scientifique. Avec moins de cinq participants, la fonction SQL
+refuse le calcul et aucun groupe n’est créé.
 
 ## Sécurité
 

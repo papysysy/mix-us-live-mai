@@ -18,6 +18,14 @@ function publicJoinUrl(sessionId: string) {
   return url.toString();
 }
 
+const groupNames = [
+  "Lucky Luke",
+  "Les gens biens",
+  "Ceux qui se trompent",
+  "Les abstentionnistes",
+  "Les autres",
+] as const;
+
 export default function Organizer() {
   const [user, setUser] = useState<User | null>(null);
   const [isOrganizer, setIsOrganizer] = useState(false);
@@ -509,11 +517,13 @@ export default function Organizer() {
 
           <Card>
             <p className="eyebrow">Répartition</p>
-            <h1>5 groupes équilibrés</h1>
+            <h1>5 groupes aux profils variés</h1>
             <p>
-              Les participants aux profils voisins sont répartis tour à tour entre cinq groupes.
-              Le calcul combine l’ordre des choix, le temps moyen de réponse et les réponses manquantes.
-              Ce n’est pas une analyse scientifique.
+              Les groupes accueillent, dans la mesure du possible, les réponses les plus
+              rapides, les profils répondant plutôt 1, ceux répondant plutôt 2, les personnes
+              qui se sont le plus souvent abstenues, puis les autres. Les tailles restent
+              équilibrées. Les choix 1 et 2 ne désignent pas une bonne ou une mauvaise réponse
+              : les noms des groupes sont ludiques, sans analyse scientifique.
             </p>
             {participants.length < 5 ? (
               <Status tone="warning">
@@ -523,7 +533,7 @@ export default function Organizer() {
               <div className="groups-grid">
                 {[1, 2, 3, 4, 5].map((groupNumber) => (
                   <section className="group" key={groupNumber}>
-                    <h2>Groupe {groupNumber}</h2>
+                    <h2>{groupNames[groupNumber - 1]}</h2>
                     <ul>
                       {groups
                         .filter((group) => group.group_number === groupNumber)
