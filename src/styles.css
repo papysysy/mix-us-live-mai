@@ -86,7 +86,7 @@ code {
 .page {
   width: min(100% - 2rem, 680px);
   margin: 0 auto;
-  padding: 2rem 0 4rem;
+  padding: 2rem 0 7.5rem;
 }
 
 .page--wide {
@@ -531,6 +531,103 @@ input:focus {
   font-size: 0.85rem;
 }
 
+.reaction-stage {
+  position: fixed;
+  z-index: 40;
+  inset: 8vh 0 auto;
+  height: 72vh;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.reaction-burst {
+  position: absolute;
+  bottom: -4rem;
+  display: grid;
+  width: 3.8rem;
+  height: 3.8rem;
+  place-items: center;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  border-radius: 1.2rem;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 10px 28px rgba(5, 24, 102, 0.2);
+  font-size: 2.2rem;
+  animation: reaction-rise 6s ease-out forwards;
+}
+
+.reaction-burst--0 { left: 12%; }
+.reaction-burst--1 { left: 30%; animation-delay: 0.04s; }
+.reaction-burst--2 { left: 48%; animation-delay: 0.08s; }
+.reaction-burst--3 { left: 66%; animation-delay: 0.12s; }
+.reaction-burst--4 { left: 82%; animation-delay: 0.16s; }
+
+@keyframes reaction-rise {
+  0% { opacity: 0; transform: translateY(0) scale(0.65) rotate(-8deg); }
+  12% { opacity: 1; }
+  75% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-65vh) scale(1.08) rotate(10deg); }
+}
+
+.reaction-dock {
+  position: fixed;
+  z-index: 50;
+  right: 50%;
+  bottom: 0.65rem;
+  display: grid;
+  gap: 0.35rem;
+  width: min(calc(100% - 1rem), 39rem);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 1.15rem;
+  padding: 0.55rem;
+  background: rgba(5, 24, 102, 0.96);
+  box-shadow: 0 12px 38px rgba(5, 24, 102, 0.28);
+  transform: translateX(50%);
+}
+
+.reaction-dock__label {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.reaction-buttons {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.reaction-buttons button {
+  min-width: 0;
+  min-height: 2.8rem;
+  border: 0;
+  border-radius: 0.75rem;
+  padding: 0.35rem;
+  cursor: pointer;
+  background: white;
+  font-size: clamp(1.25rem, 5vw, 1.8rem);
+  transition: transform 120ms ease, background 120ms ease;
+}
+
+.reaction-buttons button:hover:not(:disabled) {
+  background: var(--highlight);
+  transform: translateY(-2px);
+}
+
+.reaction-buttons button:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
+
+.reaction-error {
+  color: white;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-align: center;
+}
+
 .qr-wrap {
   display: inline-flex;
   margin: 0.6rem auto 1rem;
@@ -848,5 +945,12 @@ input:focus {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .reaction-burst {
+    top: 1rem;
+    bottom: auto;
+    opacity: 1;
+    animation: none !important;
   }
 }

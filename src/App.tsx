@@ -2,6 +2,7 @@ import { useState } from "react";
 import Organizer from "./components/Organizer";
 import Participant from "./components/Participant";
 import SessionEntry from "./components/SessionEntry";
+import ReactionDock from "./components/ReactionDock";
 import { Card, Page, Status } from "./components/Shared";
 import { isSupabaseConfigured } from "./lib/supabase";
 
@@ -31,5 +32,10 @@ export default function App() {
   if (!sessionId) {
     return <SessionEntry onSessionFound={setSessionId} />;
   }
-  return <Participant sessionId={sessionId} />;
+  return (
+    <>
+      <Participant sessionId={sessionId} />
+      <ReactionDock sessionId={sessionId} canSend />
+    </>
+  );
 }

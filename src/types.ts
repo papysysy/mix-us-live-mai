@@ -39,6 +39,13 @@ export type GroupAssignment = {
   nickname: string;
 };
 
+export type Reaction = {
+  id: number;
+  session_id: string;
+  emoji: "👍" | "👎" | "💩" | "‼️" | "✅" | "🤷" | "🤣";
+  created_at: string;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -69,6 +76,12 @@ export type Database = {
         Update: never;
         Relationships: [];
       };
+      reactions: {
+        Row: Reaction;
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -76,6 +89,10 @@ export type Database = {
     Functions: {
       get_server_time: {
         Args: Record<string, never>;
+        Returns: string;
+      };
+      send_reaction: {
+        Args: { p_session_id: string; p_emoji: string };
         Returns: string;
       };
       find_game_session_by_code: {

@@ -61,7 +61,8 @@ parties :
 3. [`set-conformity-groups.sql`](supabase/set-conformity-groups.sql) — 1 à 50 questions et groupes selon la conformité ;
 4. [`add-session-code.sql`](supabase/add-session-code.sql) — code d’accès de six caractères ;
 5. [`add-random-question-order.sql`](supabase/add-random-question-order.sql) — ordre aléatoire partagé et persistant ;
-6. [`set-five-second-transition.sql`](supabase/set-five-second-transition.sql) — message et attente de 5 secondes entre les questions.
+6. [`set-five-second-transition.sql`](supabase/set-five-second-transition.sql) — message et attente de 5 secondes entre les questions ;
+7. [`add-reactions.sql`](supabase/add-reactions.sql) — réactions émojis en direct et limite anti-spam.
 
 Les scripts peuvent être exécutés plusieurs fois sans dupliquer leurs colonnes ou
 contraintes, mais n’exécutez pas un ancien script de correctif non documenté ici.
@@ -174,6 +175,12 @@ Pour un domaine personnalisé, remplacez la valeur codée dans le workflow par
 8. Avec au moins cinq personnes, il lance le calcul des cinq groupes.
 9. Dès que les groupes sont créés, chaque participant voit sur son propre écran uniquement son groupe et son nom. L’organisateur voit simultanément les cinq listes complètes.
 10. Il termine puis confirme la réinitialisation définitive de la session.
+
+Pendant toute partie active, les participants disposent d’une barre de réactions
+avec `👍 👎 💩 ‼️ ✅ 🤷 🤣`. Chaque réaction apparaît pendant quelques secondes
+sur tous les téléphones et sur l’écran de l’organisateur, sans afficher l’identité
+de son auteur. L’envoi passe par une fonction serveur protégée et est limité à une
+réaction toutes les 300 millisecondes par participant et par session.
 
 Le code ne permet de retrouver que les sessions encore en attente ; il
 n’autorise pas les nouvelles inscriptions après le démarrage.

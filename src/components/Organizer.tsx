@@ -6,6 +6,7 @@ import { useGameSession } from "../hooks/useGameSession";
 import { useServerClock } from "../hooks/useServerClock";
 import { getOrderedQuestions, getQuestionAtPosition, questions } from "../questions";
 import { groupNames } from "../groupNames";
+import ReactionDock from "./ReactionDock";
 import type {
   Answer,
   GroupAssignment,
@@ -571,6 +572,7 @@ export default function Organizer() {
           </Card>
         </div>
       )}
+      <ReactionDock sessionId={session.id} canSend={false} />
     </Page>
   );
 }
