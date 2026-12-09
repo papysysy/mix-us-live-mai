@@ -11,7 +11,7 @@ create table if not exists public.game_sessions (
   id uuid primary key default gen_random_uuid(),
   state text not null default 'waiting'
     check (state in ('waiting', 'running', 'results', 'finished')),
-  question_count integer not null check (question_count between 8 and 10),
+  question_count integer not null check (question_count between 1 and 50),
   question_index integer not null default 0 check (question_index >= 0),
   question_started_at timestamptz,
   question_ends_at timestamptz,
@@ -192,8 +192,8 @@ begin
   if not public.is_organizer() then
     raise exception 'organizer required';
   end if;
-  if p_question_count < 8 or p_question_count > 10 then
-    raise exception 'question count must be between 8 and 10';
+  if p_question_count < 1 or p_question_count > 50 then
+    raise exception 'question count must be between 1 and 50';
   end if;
 
   insert into public.game_sessions (question_count, created_by)
@@ -456,8 +456,8 @@ declare
   v_base_capacity integer;
   v_extra integer;
   v_lucky_capacity integer;
-  v_ones_capacity integer;
-  v_twos_capacity integer;
+  v_mainstream_capacity integer;
+  v_atypical_capacity integer;
   v_abstainers_capacity integer;
 begin
   if not public.is_organizer() then
@@ -481,26 +481,59 @@ begin
   v_base_capacity := v_count / 5;
   v_extra := v_count % 5;
   v_lucky_capacity := v_base_capacity + case when v_extra > 0 then 1 else 0 end;
-  v_ones_capacity := v_base_capacity + case when v_extra > 1 then 1 else 0 end;
-  v_twos_capacity := v_base_capacity + case when v_extra > 2 then 1 else 0 end;
+  v_mainstream_capacity := v_base_capacity + case when v_extra > 1 then 1 else 0 end;
+  v_atypical_capacity := v_base_capacity + case when v_extra > 2 then 1 else 0 end;
   v_abstainers_capacity := v_base_capacity + case when v_extra > 3 then 1 else 0 end;
 
   delete from public.group_assignments where session_id = p_session_id;
 
-  with profiles as (
+  with question_votes as (
+    select
+      question_index,
+      count(*) filter (where choice = 0) as votes_first,
+      count(*) filter (where choice = 1) as votes_second
+    from public.answers
+    where session_id = p_session_id and status = 'answered'
+    group by question_index
+  ),
+  raw_profiles as (
     select
       p.id as participant_id,
-      count(a.*) filter (where a.status = 'answered') as answered_count,
-      count(a.*) filter (where a.status = 'missing') as missing_count,
-      count(a.*) filter (where a.status = 'answered' and a.choice = 0) as ones_count,
-      count(a.*) filter (where a.status = 'answered' and a.choice = 1) as twos_count,
+      count(a.id) filter (where a.status = 'answered') as answered_count,
+      count(a.id) filter (where a.status = 'missing') as missing_count,
+      count(a.id) filter (
+        where a.status = 'answered'
+          and (
+            (a.choice = 0 and q.votes_first > q.votes_second)
+            or (a.choice = 1 and q.votes_second > q.votes_first)
+          )
+      ) as majority_count,
+      count(a.id) filter (
+        where a.status = 'answered'
+          and (
+            (a.choice = 0 and q.votes_first < q.votes_second)
+            or (a.choice = 1 and q.votes_second < q.votes_first)
+          )
+      ) as minority_count,
       coalesce(avg(a.response_ms) filter (where a.status = 'answered'), 7000)::double precision
         as average_response_ms
     from public.participants p
     left join public.answers a
       on a.session_id = p.session_id and a.participant_id = p.id
+    left join question_votes q
+      on q.question_index = a.question_index
     where p.session_id = p_session_id
     group by p.id
+  ),
+  profiles as (
+    select
+      r.*,
+      coalesce(
+        r.majority_count::double precision
+          / nullif(r.majority_count + r.minority_count, 0),
+        0.5
+      ) as conformity_ratio
+    from raw_profiles r
   ),
   lucky_ranked as (
     select
@@ -531,13 +564,13 @@ begin
     from abstainer_ranked
     where priority <= v_abstainers_capacity
   ),
-  ones_ranked as (
+  mainstream_ranked as (
     select
       p.*,
       row_number() over (
         order by
-          (ones_count - twos_count) desc,
-          ones_count desc,
+          conformity_ratio desc,
+          majority_count desc,
           missing_count,
           average_response_ms,
           participant_id
@@ -546,16 +579,18 @@ begin
     where not exists (select 1 from lucky l where l.participant_id = p.participant_id)
       and not exists (select 1 from abstainers a where a.participant_id = p.participant_id)
   ),
-  ones as (
-    select participant_id from ones_ranked where priority <= v_ones_capacity
+  mainstream as (
+    select participant_id
+    from mainstream_ranked
+    where priority <= v_mainstream_capacity
   ),
-  twos_ranked as (
+  atypical_ranked as (
     select
       p.*,
       row_number() over (
         order by
-          (twos_count - ones_count) desc,
-          twos_count desc,
+          conformity_ratio,
+          minority_count desc,
           missing_count,
           average_response_ms,
           participant_id
@@ -563,25 +598,27 @@ begin
     from profiles p
     where not exists (select 1 from lucky l where l.participant_id = p.participant_id)
       and not exists (select 1 from abstainers a where a.participant_id = p.participant_id)
-      and not exists (select 1 from ones o where o.participant_id = p.participant_id)
+      and not exists (select 1 from mainstream m where m.participant_id = p.participant_id)
   ),
-  twos as (
-    select participant_id from twos_ranked where priority <= v_twos_capacity
+  atypical as (
+    select participant_id
+    from atypical_ranked
+    where priority <= v_atypical_capacity
   ),
   assignments as (
     select participant_id, 1 as group_number from lucky
     union all
-    select participant_id, 2 as group_number from ones
+    select participant_id, 2 as group_number from mainstream
     union all
-    select participant_id, 3 as group_number from twos
+    select participant_id, 3 as group_number from atypical
     union all
     select participant_id, 4 as group_number from abstainers
     union all
     select p.participant_id, 5 as group_number
     from profiles p
     where not exists (select 1 from lucky l where l.participant_id = p.participant_id)
-      and not exists (select 1 from ones o where o.participant_id = p.participant_id)
-      and not exists (select 1 from twos t where t.participant_id = p.participant_id)
+      and not exists (select 1 from mainstream m where m.participant_id = p.participant_id)
+      and not exists (select 1 from atypical t where t.participant_id = p.participant_id)
       and not exists (select 1 from abstainers a where a.participant_id = p.participant_id)
   )
   insert into public.group_assignments (session_id, participant_id, group_number)

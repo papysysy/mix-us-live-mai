@@ -1,6 +1,6 @@
 # Éclats en direct
 
-Application web française, mobile d’abord, pour un quiz collectif synchronisé. Les participants rejoignent une session par QR code, répondent à 8 à 10 questions de 7 secondes, puis l’organisateur peut constituer exactement cinq groupes équilibrés.
+Application web française, mobile d’abord, pour un quiz collectif synchronisé. Les participants rejoignent une session par QR code, répondent à de 1 à 50 questions de 7 secondes, puis l’organisateur peut constituer exactement cinq groupes équilibrés.
 
 ## Principes
 
@@ -85,7 +85,7 @@ VITE_GITHUB_PAGES_BASE=/
 
 ## Modifier les questions
 
-La liste modifiable est centralisée dans [`src/questions.ts`](src/questions.ts). Elle doit contenir exactement 8 à 10 questions, chacune avec deux choix. La contrainte est vérifiée au chargement du frontend et dans la fonction de création de session.
+La liste modifiable est centralisée dans [`src/questions.ts`](src/questions.ts). Elle peut contenir de 1 à 50 questions, chacune avec deux choix. Cette limite est appliquée par la fonction de création de session et par une contrainte de la base ; pour une base déjà installée, exécutez [`supabase/set-conformity-groups.sql`](supabase/set-conformity-groups.sql). Avec 7 secondes par question et 2 secondes de transition, comptez environ 9 secondes par question.
 
 Déployez une nouvelle version avant de lancer une partie si vous changez les questions : tous les appareils doivent charger la même version.
 
@@ -128,27 +128,38 @@ La méthode est simple, déterministe et n’utilise ni IA ni service externe. E
 crée exactement cinq groupes portant les noms :
 
 1. **Lucky Luke** : les temps moyens de réponse les plus courts ;
-2. **Les gens biens** : parmi les personnes restantes, celles qui ont le plus
-   répondu au choix 1 ;
-3. **Ceux qui se trompent** : parmi les personnes restantes, celles qui ont le
-   plus répondu au choix 2 ;
+2. **Mainstream** : parmi les personnes restantes, celles qui ont le plus souvent
+   voté comme la majorité de la salle ;
+3. **Atypiques** : parmi les personnes restantes, celles qui ont le plus souvent
+   voté comme la minorité ;
 4. **Les abstentionnistes** : parmi les personnes restantes après Lucky Luke,
    celles qui ont le plus de questions sans réponse ;
-5. **Les autres** : toutes les personnes restantes.
+5. **Les équilibristes** : toutes les personnes restantes.
+
+Pour chaque question, la majorité est l’option choisie par strictement plus de
+participants. En cas d’égalité, la question ne compte ni pour la majorité ni pour
+la minorité. Le taux de conformité d’une personne est
+`réponses avec la majorité / (réponses avec la majorité + réponses avec la minorité)` ;
+il vaut 50 % lorsqu’aucune question n’était tranchée.
 
 Les affectations sont traitées dans cet ordre : Lucky Luke, abstentionnistes,
-choix 1, choix 2, puis les autres. Cela évite qu’une même personne occupe deux
-catégories. À critères égaux, l’identifiant participant fixe l’ordre afin que le
-résultat reste reproductible.
+Mainstream, Atypiques, puis les équilibristes. Cela évite qu’une même personne
+occupe deux catégories. À critères égaux, l’identifiant participant fixe l’ordre
+afin que le résultat reste reproductible.
 
 La capacité de chaque groupe est calculée au départ, avec une répartition équilibrée
 des personnes supplémentaires. Les tailles diffèrent donc au maximum d’une
-personne. Par exemple, 25 personnes produisent cinq groupes de cinq.
+personne. Par exemple, 25 personnes produisent cinq groupes de cinq. Comme les
+tailles sont imposées, un groupe peut accueillir des personnes qui ne correspondent
+que partiellement à son nom, par exemple des abstentionnistes avec peu de questions
+manquées si peu de personnes se sont abstenues.
 
-Les choix 1 et 2 ne représentent pas des réponses objectivement bonnes ou
-mauvaises ; les noms sont ludiques. Cette répartition ne constitue pas une analyse
+Les noms sont ludiques. Cette répartition ne constitue pas une analyse
 psychologique ou scientifique. Avec moins de cinq participants, la fonction SQL
 refuse le calcul et aucun groupe n’est créé.
+
+Pour mettre à jour une base déjà installée, exécutez
+[`supabase/set-conformity-groups.sql`](supabase/set-conformity-groups.sql).
 
 ## Sécurité
 

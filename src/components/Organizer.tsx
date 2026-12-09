@@ -20,10 +20,10 @@ function publicJoinUrl(sessionId: string) {
 
 const groupNames = [
   "Lucky Luke",
-  "Les gens biens",
-  "Ceux qui se trompent",
+  "Mainstream",
+  "Atypiques",
   "Les abstentionnistes",
-  "Les autres",
+  "Les équilibristes",
 ] as const;
 
 export default function Organizer() {
@@ -519,11 +519,12 @@ export default function Organizer() {
             <p className="eyebrow">Répartition</p>
             <h1>5 groupes aux profils variés</h1>
             <p>
-              Les groupes accueillent, dans la mesure du possible, les réponses les plus
-              rapides, les profils répondant plutôt 1, ceux répondant plutôt 2, les personnes
-              qui se sont le plus souvent abstenues, puis les autres. Les tailles restent
-              équilibrées. Les choix 1 et 2 ne désignent pas une bonne ou une mauvaise réponse
-              : les noms des groupes sont ludiques, sans analyse scientifique.
+              Lucky Luke réunit les temps de réponse moyens les plus courts, puis les
+              abstentionnistes ceux qui ont le plus de questions sans réponse. Parmi les
+              autres, Mainstream regroupe ceux qui ont le plus souvent voté comme la majorité
+              de la salle, Atypiques ceux qui ont le plus souvent voté comme la minorité, et
+              les équilibristes tous les autres. Les tailles restent équilibrées. Ces noms
+              sont ludiques, sans analyse scientifique.
             </p>
             {participants.length < 5 ? (
               <Status tone="warning">
