@@ -13,7 +13,7 @@ export const questions: readonly Question[] = [{
   {
     id: "team_chat_chien",
     text: "Plutôt chat ou chien ",
-    choices: ["Chat", "Chien"],
+    choices: ["Chien", "Chat"],
   },
   {
     id: "z",
@@ -43,12 +43,12 @@ export const questions: readonly Question[] = [{
   {
     id: "foot_rugby",
     text: "Tu préfères regarder…",
-    choices: ["Foot", "Rugby"],
+    choices: ["Rugby", "Foot"],
   },
   {
     id: "vieux_jeune",
     text: "Tu es plutôt…",
-    choices: ["Vieux", "Jeune"],
+    choices: ["Jeune", "Vieux"],
   },
   {
     id: "apple_android",
@@ -68,17 +68,17 @@ export const questions: readonly Question[] = [{
   {
     id: "huitre",
     text: "Les huitres c'est plutot…",
-    choices: ["Beurk", "Miam"],
+    choices: ["Miam", "Beurk"],
   },
   {
     id: "servicenow",
     text: "Tu préfères…",
-    choices: ["ServiceNow", "Jira"],
+    choices: ["Jira", "ServiceNow"],
   },
   {
     id: "excel_vs",
     text: "En arrivant au bureau tu ouvres…",
-    choices: ["Excel", "VSCode"],
+    choices: ["VSCode", "Excel"],
   },
   {
     id: "manager",
@@ -108,11 +108,6 @@ export const questions: readonly Question[] = [{
   {
     id: "tong_doudoune",
     text: "Tu préfères…",
-    choices: ["Des tongs en hiver", "Une doudoune en été"],
-  },
-  {
-    id: "merci",
-    text: "On dit merci qui ?",
-    choices: ["Merci Sylvain", "Merci Copilot"],
+    choices: ["Une doudoune en été", "Des tongs en hiver"],
   }
 ];
