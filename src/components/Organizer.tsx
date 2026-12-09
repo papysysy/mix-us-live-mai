@@ -449,7 +449,11 @@ export default function Organizer() {
             {session.question_started_at &&
             new Date(session.question_started_at).getTime() > now ? (
               <div className="launch-countdown">
-                <p>La partie démarre dans</p>
+                <p>
+                  {session.question_index === 0
+                    ? "La partie démarre dans"
+                    : "Prochaine question dans"}
+                </p>
                 <strong>
                   {Math.max(1, Math.ceil((new Date(session.question_started_at).getTime() - now) / 1000))}
                 </strong>

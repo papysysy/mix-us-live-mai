@@ -357,9 +357,15 @@ export default function Participant({ sessionId }: { sessionId: string }) {
       <Card className="question-card">
         {isCountingDown ? (
           <div className="launch-countdown" aria-live="polite">
-            <p className="eyebrow">Préparez-vous</p>
+            <p className="eyebrow">
+              {session.question_index === 0 ? "Préparez-vous" : "Prochaine question"}
+            </p>
             <strong>{Math.max(1, Math.ceil((startMs - now) / 1000))}</strong>
-            <p>La première question arrive pour tout le monde.</p>
+            <p>
+              {session.question_index === 0
+                ? "La première question arrive pour tout le monde."
+                : "La prochaine question arrive pour tout le monde."}
+            </p>
           </div>
         ) : (
           <>

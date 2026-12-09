@@ -60,7 +60,8 @@ parties :
 2. [`set-seven-second-questions.sql`](supabase/set-seven-second-questions.sql) — fenêtres de réponse de 7 secondes ;
 3. [`set-conformity-groups.sql`](supabase/set-conformity-groups.sql) — 1 à 50 questions et groupes selon la conformité ;
 4. [`add-session-code.sql`](supabase/add-session-code.sql) — code d’accès de six caractères ;
-5. [`add-random-question-order.sql`](supabase/add-random-question-order.sql) — ordre aléatoire partagé et persistant.
+5. [`add-random-question-order.sql`](supabase/add-random-question-order.sql) — ordre aléatoire partagé et persistant ;
+6. [`set-five-second-transition.sql`](supabase/set-five-second-transition.sql) — message et attente de 5 secondes entre les questions.
 
 Les scripts peuvent être exécutés plusieurs fois sans dupliquer leurs colonnes ou
 contraintes, mais n’exécutez pas un ancien script de correctif non documenté ici.
@@ -121,7 +122,7 @@ VITE_GITHUB_PAGES_BASE=/
 
 ## Modifier les questions
 
-La liste modifiable est centralisée dans [`src/questions.ts`](src/questions.ts). Elle peut contenir de 1 à 50 questions, chacune avec deux choix. Avec 7 secondes par question et 2 secondes de transition, comptez environ 9 secondes par question.
+La liste modifiable est centralisée dans [`src/questions.ts`](src/questions.ts). Elle peut contenir de 1 à 50 questions, chacune avec deux choix. Avec 7 secondes par question et 5 secondes entre les questions, comptez environ 12 secondes par question.
 
 À chaque création de session, PostgreSQL mélange une fois les index des questions
 et stocke l’ordre obtenu dans `game_sessions.question_order`. Tous les appareils
@@ -168,7 +169,7 @@ Pour un domaine personnalisé, remplacez la valeur codée dans le workflow par
 3. Ils reçoivent une identité anonyme Supabase, choisissent un pseudo et rejoignent.
 4. Le démarrage enregistre une échéance commune trois secondes plus tard, puis la première question pendant 7 secondes.
 5. Chaque question reste ouverte 7 secondes, même si tous les participants ont répondu.
-6. Après l’échéance, PostgreSQL ajoute une ligne « sans réponse » aux personnes concernées, puis passe à une transition commune de deux secondes.
+6. Après l’échéance, PostgreSQL ajoute une ligne « sans réponse » aux personnes concernées, puis affiche pendant 5 secondes « Prochaine question » avec le compte à rebours.
 7. L’organisateur voit les résultats agrégés. Les choix d’une personne ne sont jamais exposés aux autres participants.
 8. Avec au moins cinq personnes, il lance le calcul des cinq groupes.
 9. Dès que les groupes sont créés, chaque participant voit sur son propre écran uniquement son groupe et son nom. L’organisateur voit simultanément les cinq listes complètes.

@@ -457,7 +457,7 @@ begin
       exit;
     end if;
 
-    v_next_start := v_session.question_ends_at + interval '2 seconds';
+    v_next_start := v_session.question_ends_at + interval '5 seconds';
     update public.game_sessions
     set question_index = question_index + 1,
         question_started_at = v_next_start,
