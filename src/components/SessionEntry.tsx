@@ -40,7 +40,7 @@ export default function SessionEntry({
     <Page>
       <header className="brand">
         <span className="brand__dot" aria-hidden="true" />
-        Éclats en direct
+        Rapide et Curieux
       </header>
       <Card className="centered">
         <p className="eyebrow">Rejoindre une partie</p>

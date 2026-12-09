@@ -171,3 +171,20 @@ export const questions: readonly Question[] = [{
   choices: ["Prends le micro", "Encourages depuis ta place"],
 },
 ];
+
+export function getQuestionAtPosition(
+  position: number,
+  questionOrder: readonly number[] | null | undefined,
+) {
+  const sourceIndex = questionOrder?.[position] ?? position;
+  return questions[sourceIndex];
+}
+
+export function getOrderedQuestions(
+  questionOrder: readonly number[] | null | undefined,
+) {
+  if (!questionOrder?.length) return [...questions];
+  return questionOrder
+    .map((sourceIndex) => questions[sourceIndex])
+    .filter((question): question is Question => question !== undefined);
+}

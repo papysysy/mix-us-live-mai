@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { useGameSession } from "../hooks/useGameSession";
 import { useServerClock } from "../hooks/useServerClock";
-import { questions } from "../questions";
+import { getQuestionAtPosition, questions } from "../questions";
 import { getGroupDescription, getGroupName } from "../groupNames";
 import type { Answer, Participant as ParticipantRecord } from "../types";
 import { Card, Page, QuestionTimer, Spinner, Status } from "./Shared";
@@ -229,7 +229,7 @@ export default function Participant({ sessionId }: { sessionId: string }) {
       <Page>
         <header className="brand">
           <span className="brand__dot" aria-hidden="true" />
-          Éclats en direct
+          Rapide et Curieux
         </header>
         <Card>
           <p className="eyebrow">Vous êtes au bon endroit</p>
@@ -327,7 +327,10 @@ export default function Participant({ sessionId }: { sessionId: string }) {
     );
   }
 
-  const question = questions[session.question_index];
+  const question = getQuestionAtPosition(
+    session.question_index,
+    session.question_order,
+  );
   const startMs = session.question_started_at
     ? new Date(session.question_started_at).getTime()
     : 0;

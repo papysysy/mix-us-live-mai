@@ -1,4 +1,4 @@
-# Éclats en direct
+# Rapide et Curieux
 
 Application web française, mobile d’abord, pour un quiz collectif synchronisé. Les participants rejoignent une session par QR code, répondent à de 1 à 50 questions de 7 secondes, puis l’organisateur peut constituer exactement cinq groupes équilibrés.
 
@@ -86,6 +86,12 @@ VITE_GITHUB_PAGES_BASE=/
 ## Modifier les questions
 
 La liste modifiable est centralisée dans [`src/questions.ts`](src/questions.ts). Elle peut contenir de 1 à 50 questions, chacune avec deux choix. Cette limite est appliquée par la fonction de création de session et par une contrainte de la base ; pour une base déjà installée, exécutez [`supabase/set-conformity-groups.sql`](supabase/set-conformity-groups.sql). Avec 7 secondes par question et 2 secondes de transition, comptez environ 9 secondes par question.
+
+À chaque création de session, PostgreSQL mélange une fois les index des questions
+et stocke l’ordre obtenu dans `game_sessions.question_order`. Tous les appareils
+reçoivent ainsi le même ordre aléatoire, même après une reconnexion. Pour une base
+existante, exécutez [`supabase/add-random-question-order.sql`](supabase/add-random-question-order.sql)
+avant la prochaine partie.
 
 Déployez une nouvelle version avant de lancer une partie si vous changez les questions : tous les appareils doivent charger la même version.
 

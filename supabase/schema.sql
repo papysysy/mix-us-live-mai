@@ -13,6 +13,7 @@ create table if not exists public.game_sessions (
   state text not null default 'waiting'
     check (state in ('waiting', 'running', 'results', 'finished')),
   question_count integer not null check (question_count between 1 and 50),
+  question_order integer[] not null,
   question_index integer not null default 0 check (question_index >= 0),
   question_started_at timestamptz,
   question_ends_at timestamptz,
@@ -27,7 +28,8 @@ create table if not exists public.game_sessions (
     or question_ends_at > question_started_at
   ),
   check (question_index < question_count),
-  check (session_code ~ '^[A-F0-9]{6}$')
+  check (session_code ~ '^[A-F0-9]{6}$'),
+  check (cardinality(question_order) = question_count)
 );
 
 create unique index if not exists unique_session_code
@@ -207,6 +209,7 @@ set search_path = public, auth
 as $$
 declare
   v_session_id uuid;
+  v_question_order integer[];
 begin
   if not public.is_organizer() then
     raise exception 'organizer required';
@@ -215,8 +218,12 @@ begin
     raise exception 'question count must be between 1 and 50';
   end if;
 
-  insert into public.game_sessions (question_count, created_by)
-  values (p_question_count, auth.uid())
+  select array_agg(question_number order by random())
+  into v_question_order
+  from generate_series(0, p_question_count - 1) as shuffled(question_number);
+
+  insert into public.game_sessions (question_count, question_order, created_by)
+  values (p_question_count, v_question_order, auth.uid())
   returning id into v_session_id;
 
   return v_session_id;

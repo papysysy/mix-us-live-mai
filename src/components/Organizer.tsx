@@ -4,7 +4,7 @@ import type { User } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
 import { useGameSession } from "../hooks/useGameSession";
 import { useServerClock } from "../hooks/useServerClock";
-import { questions } from "../questions";
+import { getOrderedQuestions, getQuestionAtPosition, questions } from "../questions";
 import { groupNames } from "../groupNames";
 import type {
   Answer,
@@ -297,7 +297,7 @@ export default function Organizer() {
       <Page>
         <header className="brand">
           <span className="brand__dot" aria-hidden="true" />
-          Éclats en direct
+          Rapide et Curieux
         </header>
         <Card>
           <p className="eyebrow">Espace sécurisé</p>
@@ -358,6 +358,11 @@ export default function Organizer() {
   }
 
   const joinUrl = publicJoinUrl(session.id);
+  const orderedQuestions = getOrderedQuestions(session.question_order);
+  const currentQuestion = getQuestionAtPosition(
+    session.question_index,
+    session.question_order,
+  );
   const missingAnswers = participants.length * questions.length - answers.filter((item) => item.status === "answered").length;
 
   return (
@@ -365,7 +370,7 @@ export default function Organizer() {
       <header className="organizer-header">
         <div className="brand">
           <span className="brand__dot" aria-hidden="true" />
-          Éclats en direct
+          Rapide et Curieux
         </div>
         <div className="header-actions">
           <span className={synced ? "connection connection--ok" : "connection"}>
@@ -459,9 +464,9 @@ export default function Organizer() {
                   }
                   label="Temps restant"
                 />
-                <h1>{questions[session.question_index]?.text}</h1>
+                <h1>{currentQuestion?.text}</h1>
                 <div className="host-choices">
-                  {questions[session.question_index]?.choices.map((choice, index) => (
+                  {currentQuestion?.choices.map((choice, index) => (
                     <div key={choice}><b>{index === 0 ? "A" : "B"}</b>{choice}</div>
                   ))}
                 </div>
@@ -491,7 +496,7 @@ export default function Organizer() {
               <div><strong>{questions.length}</strong><span>questions</span></div>
             </div>
             <div className="result-list">
-              {questions.map((question, questionIndex) => {
+              {orderedQuestions.map((question, questionIndex) => {
                 const questionAnswers = answers.filter(
                   (answer) => answer.question_index === questionIndex,
                 );

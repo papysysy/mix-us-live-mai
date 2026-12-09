@@ -3,6 +3,7 @@ export type SessionState = "waiting" | "running" | "results" | "finished";
 export type GameSession = {
   id: string;
   session_code: string;
+  question_order: number[];
   state: SessionState;
   question_index: number;
   question_started_at: string | null;
