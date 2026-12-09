@@ -5,54 +5,109 @@ export type Question = {
 };
 
 // Modifiez uniquement cette liste pour changer les questions du jeu.
-export const questions: readonly Question[] = [
-  {
-    id: "energie",
-    text: "Pour démarrer un projet, vous préférez…",
-    choices: ["Imaginer toutes les possibilités", "Faire un premier essai tout de suite"],
+export const questions: readonly Question[] = [{
+    id: "apero",
+    text: "On t'invite à l'apéro, tu ammènes…",
+    choices: ["Des bières", "Du saucisson"],
   },
   {
-    id: "decision",
-    text: "Face à une décision rapide, vous vous fiez plutôt…",
-    choices: ["À votre intuition", "Aux faits disponibles"],
+    id: "team_chat_chien",
+    text: "Plutôt chat ou chien ",
+    choices: ["Chat", "Chien"],
   },
   {
-    id: "cadre",
-    text: "Quand vous travaillez en groupe, vous aimez…",
-    choices: ["Un cadre clair", "Une grande liberté"],
+    id: "z",
+    text: "Tu travailles au…",
+    choices: ["Z", "z"],
   },
   {
-    id: "imprevu",
-    text: "Quand un imprévu survient, vous avez envie de…",
-    choices: ["Repenser le plan ensemble", "Tester une solution concrète"],
+    id: "sushi_burger",
+    text: "Tu préfères manger…",
+    choices: ["Sushi", "Burger"],
   },
   {
-    id: "rythme",
-    text: "Vous êtes le plus à l’aise dans un rythme…",
-    choices: ["Calme et régulier", "Intense et spontané"],
+    id: "passe_futur",
+    text: "Tu préfères voyager dans le …",
+    choices: ["Passé", "Futur"],
   },
   {
-    id: "discussion",
-    text: "Dans une discussion, vous êtes plutôt…",
-    choices: ["Celui qui écoute et relie les idées", "Celui qui propose et relance"],
+    id: "gif",
+    text: "Tu dis plutôt…",
+    choices: ["Gif", "Jif"],
   },
   {
-    id: "reussite",
-    text: "Vous ressentez surtout la réussite quand…",
-    choices: ["L’équipe a appris quelque chose", "Le résultat est atteint"],
+    id: "rap",
+    text: "Le rap c'est plutôt…",
+    choices: ["Oui", "Non"],
   },
   {
-    id: "pause",
-    text: "Après une tâche difficile, vous avez besoin de…",
-    choices: ["Prendre un moment seul", "En parler avec quelqu’un"],
+    id: "foot_rugby",
+    text: "Tu préfères regarder…",
+    choices: ["Foot", "Rugby"],
   },
   {
-    id: "nouveaute",
-    text: "Une idée nouvelle vous donne plutôt envie de…",
-    choices: ["Poser des questions", "Vous lancer et voir"],
+    id: "vieux_jeune",
+    text: "Tu es plutôt…",
+    choices: ["Vieux", "Jeune"],
   },
+  {
+    id: "apple_android",
+    text: "Tu es plutôt…",
+    choices: ["Apple", "Android"],
+  },
+  {
+    id: "rando_dodo",
+    text: "Tu préfères…",
+    choices: ["Rando", "Dodo"],
+  },
+  {
+    id: "pizza_crevette",
+    text: "Sur ta pizza tu mets plutot…",
+    choices: ["Ananas", "Crevette"],
+  },
+  {
+    id: "huitre",
+    text: "Les huitres c'est plutot…",
+    choices: ["Beurk", "Miam"],
+  },
+  {
+    id: "servicenow",
+    text: "Tu préfères…",
+    choices: ["ServiceNow", "Jira"],
+  },
+  {
+    id: "excel_vs",
+    text: "En arrivant au bureau tu ouvres…",
+    choices: ["Excel", "VSCode"],
+  },
+  {
+    id: "manager",
+    text: "Ton manager préféré est plutôt…",
+    choices: ["R...", "R......"],
+  },
+  {
+    id: "bowling",
+    text: "Au bowling tu es plutôt…",
+    choices: ["Strike", "Split"],
+  },
+  {
+    id: "baguette",
+    text: "La baguette plutôt…",
+    choices: ["Cuite", "Bien cuite"],
+  },
+  {
+    id: "boeuf_fromage",
+    text: "Les brochettes boeuf-fromage, plutôt…",
+    choices: ["Une douzaine", "12"],
+  },
+  {
+    id: "MR_PR",
+    text: "Tu dis…",
+    choices: ["Merge Request", "Pull Request"],
+  },
+  {
+    id: "tong_doudoune",
+    text: "Tu préfères…",
+    choices: ["Des tongs en hiver", "Une doudoune en été"],
+  }
 ];
-
-if (questions.length < 8 || questions.length > 10) {
-  throw new Error("Le quiz doit contenir entre 8 et 10 questions.");
-}
