@@ -16,16 +16,6 @@ export const questions: readonly Question[] = [{
   choices: ["Chien", "Chat"],
 },
 {
-  id: "z",
-  text: "Tu travailles au…",
-  choices: ["Z", "z"],
-},
-{
-  id: "sushi_burger",
-  text: "Tu préfères manger…",
-  choices: ["Sushi", "Burger"],
-},
-{
   id: "passe_futur",
   text: "Tu préfères voyager dans le …",
   choices: ["Passé", "Futur"],
@@ -49,11 +39,6 @@ export const questions: readonly Question[] = [{
   id: "vieux_jeune",
   text: "Tu es plutôt…",
   choices: ["Jeune", "Vieux"],
-},
-{
-  id: "apple_android",
-  text: "Tu es plutôt…",
-  choices: ["Apple", "Android"],
 },
 {
   id: "rando_dodo",
@@ -82,7 +67,7 @@ export const questions: readonly Question[] = [{
 },
 {
   id: "manager",
-  text: "Ton manager préféré est plutôt…",
+  text: "Ton manager préféré c'est…",
   choices: ["R...", "R......"],
 },
 {
@@ -139,11 +124,6 @@ export const questions: readonly Question[] = [{
   id: "raclette",
   text: "La raclette, c’est bon…",
   choices: ["Toute l’année", "En hiver seulement"],
-},
-{
-  id: "pause_dej",
-  text: "À la pause déjeuner, tu préfères…",
-  choices: ["Manger avec l’équipe", "Avoir la paix"],
 },
 {
   id: "micro",
