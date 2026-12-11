@@ -27,6 +27,7 @@ export default function ReactionDock({
   const [visible, setVisible] = useState<VisibleReaction[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [available, setAvailable] = useState(false);
   const knownIds = useRef(new Set<number>());
 
   const reveal = useCallback((items: Reaction[]) => {
@@ -57,9 +58,11 @@ export default function ReactionDock({
         .limit(12);
       if (!active) return;
       if (queryError) {
-        setError("Les réactions sont temporairement indisponibles.");
+        setAvailable(false);
         return;
       }
+      setAvailable(true);
+      setError(null);
       reveal([...(data ?? [])].reverse());
     };
 
@@ -125,7 +128,7 @@ export default function ReactionDock({
           </span>
         ))}
       </div>
-      {canSend && enabled && (
+      {canSend && enabled && available && (
         <div className="reaction-dock">
           <span className="reaction-dock__label">Réagissez</span>
           <div className="reaction-buttons">
