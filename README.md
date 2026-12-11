@@ -1,6 +1,6 @@
 # Rapide et Curieux
 
-Application web française, mobile d’abord, pour un quiz collectif synchronisé. Les participants rejoignent une session par QR code ou par un code de six caractères, répondent à 1 à 50 questions de 7 secondes, puis l’organisateur peut constituer exactement cinq groupes équilibrés.
+Application web française, mobile d’abord, pour un quiz collectif synchronisé. Les participants rejoignent une session par QR code ou par un code de six caractères, répondent à 1 à 50 questions de 5 secondes, puis l’organisateur peut constituer exactement cinq groupes équilibrés.
 
 ## Principes
 
@@ -43,7 +43,7 @@ Ouvrez **SQL Editor**, collez le contenu complet de [`supabase/schema.sql`](supa
 
 Le fichier `schema.sql` contient déjà :
 
-- les questions de 7 secondes ;
+- les questions de 5 secondes ;
 - le code court de session ;
 - l’ordre aléatoire persistant ;
 - la répartition Mainstream/Atypiques ;
@@ -57,7 +57,7 @@ Exécutez uniquement les migrations manquantes, dans cet ordre, entre deux
 parties :
 
 1. [`fix-all-permissions.sql`](supabase/fix-all-permissions.sql) — droits de lecture RLS et exécution des fonctions ;
-2. [`set-seven-second-questions.sql`](supabase/set-seven-second-questions.sql) — fenêtres de réponse de 7 secondes ;
+2. [`set-five-second-questions.sql`](supabase/set-five-second-questions.sql) — fenêtres de réponse de 5 secondes ;
 3. [`set-conformity-groups.sql`](supabase/set-conformity-groups.sql) — 1 à 50 questions et groupes selon la conformité ;
 4. [`add-session-code.sql`](supabase/add-session-code.sql) — code d’accès de six caractères ;
 5. [`add-random-question-order.sql`](supabase/add-random-question-order.sql) — ordre aléatoire partagé et persistant ;
@@ -123,7 +123,7 @@ VITE_GITHUB_PAGES_BASE=/
 
 ## Modifier les questions
 
-La liste modifiable est centralisée dans [`src/questions.ts`](src/questions.ts). Elle peut contenir de 1 à 50 questions, chacune avec deux choix. Avec 7 secondes par question et 5 secondes entre les questions, comptez environ 12 secondes par question.
+La liste modifiable est centralisée dans [`src/questions.ts`](src/questions.ts). Elle peut contenir de 1 à 50 questions, chacune avec deux choix. Avec 5 secondes par question et 5 secondes entre les questions, comptez environ 10 secondes par question.
 
 À chaque création de session, PostgreSQL mélange une fois les index des questions
 et stocke l’ordre obtenu dans `game_sessions.question_order`. Tous les appareils
@@ -168,8 +168,8 @@ Pour un domaine personnalisé, remplacez la valeur codée dans le workflow par
 1. L’organisateur se connecte, crée la session et projette le grand QR code.
 2. L’organisateur affiche aussi un code court de six caractères. Les participants peuvent soit scanner le QR code, soit saisir ce code sur la page d’accueil.
 3. Ils reçoivent une identité anonyme Supabase, choisissent un pseudo et rejoignent.
-4. Le démarrage enregistre une échéance commune trois secondes plus tard, puis la première question pendant 7 secondes.
-5. Chaque question reste ouverte 7 secondes, même si tous les participants ont répondu.
+4. Le démarrage enregistre une échéance commune trois secondes plus tard, puis la première question pendant 5 secondes.
+5. Chaque question reste ouverte 5 secondes, même si tous les participants ont répondu.
 6. Après l’échéance, PostgreSQL ajoute une ligne « sans réponse » aux personnes concernées, puis affiche pendant 5 secondes « Prochaine question » avec le compte à rebours.
 7. L’organisateur voit les résultats agrégés. Les choix d’une personne ne sont jamais exposés aux autres participants.
 8. Avec au moins cinq personnes, il lance le calcul des cinq groupes.

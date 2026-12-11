@@ -105,7 +105,7 @@ begin
             or (a.choice = 1 and q.votes_second < q.votes_first)
           )
       ) as minority_count,
-      coalesce(avg(a.response_ms) filter (where a.status = 'answered'), 7000)::double precision
+      coalesce(avg(a.response_ms) filter (where a.status = 'answered'), 5000)::double precision
         as average_response_ms
     from public.participants p
     left join public.answers a

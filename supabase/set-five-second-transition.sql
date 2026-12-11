@@ -62,7 +62,7 @@ begin
     update public.game_sessions
     set question_index = question_index + 1,
         question_started_at = v_next_start,
-        question_ends_at = v_next_start + interval '7 seconds',
+        question_ends_at = v_next_start + interval '5 seconds',
         updated_at = clock_timestamp()
     where id = p_session_id
     returning * into v_session;

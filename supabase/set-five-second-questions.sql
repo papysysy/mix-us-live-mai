@@ -1,8 +1,5 @@
--- À exécuter dans le SQL Editor Supabase avant la prochaine partie.
--- Les temps de réponse sont déjà stockés dans answers.answered_at et
--- answers.response_ms par submit_answer.
-
-begin;
+-- À exécuter entre deux parties dans une base déjà installée.
+-- Ramène chaque fenêtre de réponse à 5 secondes, avec une transition de 5 secondes.
 
 create or replace function public.start_game_session(p_session_id uuid)
 returns uuid
@@ -37,7 +34,7 @@ begin
   set state = 'running',
       question_index = 0,
       question_started_at = v_start,
-      question_ends_at = v_start + interval '7 seconds',
+      question_ends_at = v_start + interval '5 seconds',
       started_at = clock_timestamp(),
       updated_at = clock_timestamp()
   where id = p_session_id;
@@ -45,6 +42,8 @@ begin
   return p_session_id;
 end;
 $$;
+
+grant execute on function public.start_game_session(uuid) to authenticated;
 
 create or replace function public.advance_game_session(p_session_id uuid)
 returns uuid
@@ -107,7 +106,7 @@ begin
     update public.game_sessions
     set question_index = question_index + 1,
         question_started_at = v_next_start,
-        question_ends_at = v_next_start + interval '7 seconds',
+        question_ends_at = v_next_start + interval '5 seconds',
         updated_at = clock_timestamp()
     where id = p_session_id
     returning * into v_session;
@@ -117,7 +116,4 @@ begin
 end;
 $$;
 
-grant execute on function public.start_game_session(uuid) to authenticated;
 grant execute on function public.advance_game_session(uuid) to authenticated;
-
-commit;

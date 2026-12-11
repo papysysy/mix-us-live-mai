@@ -410,7 +410,7 @@ begin
   set state = 'running',
       question_index = 0,
       question_started_at = v_start,
-      question_ends_at = v_start + interval '7 seconds',
+      question_ends_at = v_start + interval '5 seconds',
       started_at = clock_timestamp(),
       updated_at = clock_timestamp()
   where id = p_session_id;
@@ -557,7 +557,7 @@ begin
     update public.game_sessions
     set question_index = question_index + 1,
         question_started_at = v_next_start,
-        question_ends_at = v_next_start + interval '7 seconds',
+        question_ends_at = v_next_start + interval '5 seconds',
         updated_at = clock_timestamp()
     where id = p_session_id
     returning * into v_session;
@@ -637,7 +637,7 @@ begin
             or (a.choice = 1 and q.votes_second < q.votes_first)
           )
       ) as minority_count,
-      coalesce(avg(a.response_ms) filter (where a.status = 'answered'), 7000)::double precision
+      coalesce(avg(a.response_ms) filter (where a.status = 'answered'), 5000)::double precision
         as average_response_ms
     from public.participants p
     left join public.answers a

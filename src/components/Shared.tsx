@@ -45,7 +45,7 @@ export function Spinner({ label = "Chargement…" }: { label?: string }) {
 
 export function QuestionTimer({
   remainingMs,
-  totalMs = 7_000,
+  totalMs = 5_000,
   label,
 }: {
   remainingMs: number;
@@ -66,7 +66,7 @@ export function QuestionTimer({
         role="progressbar"
         aria-label="Temps restant"
         aria-valuemin={0}
-        aria-valuemax={7}
+        aria-valuemax={5}
         aria-valuenow={seconds}
       >
         <span className="timer__fill" style={{ width: `${progress * 100}%` }} />
