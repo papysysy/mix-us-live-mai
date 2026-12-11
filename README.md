@@ -64,6 +64,13 @@ parties :
 6. [`set-five-second-transition.sql`](supabase/set-five-second-transition.sql) — message et attente de 5 secondes entre les questions ;
 7. [`add-reactions.sql`](supabase/add-reactions.sql) — réactions émojis en direct et limite anti-spam.
 
+Pour vérifier ensuite la répartition avec 25 profils prédéfinis, utilisez
+[`supabase/seed-group-test.sql`](supabase/seed-group-test.sql). Ce script exige
+qu’aucune partie active ne soit ouverte, crée cinq profils rapides, cinq
+abstentionnistes, cinq proches de la majorité, cinq atypiques et cinq équilibrés,
+calcule les groupes, puis affiche le contrôle des 5 × 5 participants. La requête
+de nettoyage est incluse à la fin.
+
 Les scripts peuvent être exécutés plusieurs fois sans dupliquer leurs colonnes ou
 contraintes, mais n’exécutez pas un ancien script de correctif non documenté ici.
 
