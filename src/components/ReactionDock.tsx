@@ -18,9 +18,11 @@ type VisibleReaction = Reaction & { visibleAt: number; lane: number };
 export default function ReactionDock({
   sessionId,
   canSend,
+  enabled = true,
 }: {
   sessionId: string;
   canSend: boolean;
+  enabled?: boolean;
 }) {
   const [visible, setVisible] = useState<VisibleReaction[]>([]);
   const [busy, setBusy] = useState(false);
@@ -43,6 +45,7 @@ export default function ReactionDock({
   }, []);
 
   useEffect(() => {
+    if (!enabled) return;
     let active = true;
     const load = async () => {
       const { data, error: queryError } = await supabase
@@ -89,7 +92,7 @@ export default function ReactionDock({
       window.clearInterval(cleanup);
       void supabase.removeChannel(channel);
     };
-  }, [reveal, sessionId]);
+  }, [enabled, reveal, sessionId]);
 
   async function send(emoji: (typeof reactions)[number]) {
     if (busy) return;
@@ -122,7 +125,7 @@ export default function ReactionDock({
           </span>
         ))}
       </div>
-      {canSend && (
+      {canSend && enabled && (
         <div className="reaction-dock">
           <span className="reaction-dock__label">Réagissez</span>
           <div className="reaction-buttons">

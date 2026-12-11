@@ -7,9 +7,15 @@ import { getGroupDescription, getGroupName } from "../groupNames";
 import type { Answer, Participant as ParticipantRecord } from "../types";
 import { Card, Page, QuestionTimer, Spinner, Status } from "./Shared";
 
-export default function Participant({ sessionId }: { sessionId: string }) {
+export default function Participant({
+  sessionId,
+  authenticated,
+}: {
+  sessionId: string;
+  authenticated: boolean;
+}) {
   const { session, loading: sessionLoading, error: sessionError } =
-    useGameSession(sessionId);
+    useGameSession(sessionId, authenticated);
   const { now, synced } = useServerClock();
   const [participant, setParticipant] = useState<ParticipantRecord | null>(null);
   const [nickname, setNickname] = useState("");

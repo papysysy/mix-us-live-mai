@@ -2,13 +2,13 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import type { GameSession } from "../types";
 
-export function useGameSession(sessionId: string | null) {
+export function useGameSession(sessionId: string | null, enabled = true) {
   const [session, setSession] = useState<GameSession | null>(null);
-  const [loading, setLoading] = useState(Boolean(sessionId));
+  const [loading, setLoading] = useState(Boolean(sessionId && enabled));
   const [error, setError] = useState<string | null>(null);
 
   const reload = useCallback(async () => {
-    if (!sessionId) {
+    if (!sessionId || !enabled) {
       setSession(null);
       setLoading(false);
       return;
@@ -22,9 +22,14 @@ export function useGameSession(sessionId: string | null) {
     setSession(data);
     setError(queryError?.message ?? null);
     setLoading(false);
-  }, [sessionId]);
+  }, [enabled, sessionId]);
 
   useEffect(() => {
+    if (!enabled) {
+      setLoading(Boolean(sessionId));
+      setError(null);
+      return;
+    }
     void reload();
     if (!sessionId) return;
 
@@ -61,7 +66,7 @@ export function useGameSession(sessionId: string | null) {
       document.removeEventListener("visibilitychange", syncWhenVisible);
       void supabase.removeChannel(channel);
     };
-  }, [reload, sessionId]);
+  }, [enabled, reload, sessionId]);
 
   return { session, setSession, loading, error, reload };
 }

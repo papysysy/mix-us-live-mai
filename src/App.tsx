@@ -1,14 +1,32 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Organizer from "./components/Organizer";
 import Participant from "./components/Participant";
 import SessionEntry from "./components/SessionEntry";
 import ReactionDock from "./components/ReactionDock";
 import { Card, Page, Status } from "./components/Shared";
-import { isSupabaseConfigured } from "./lib/supabase";
+import { isSupabaseConfigured, supabase } from "./lib/supabase";
 
 export default function App() {
   const params = new URLSearchParams(window.location.search);
   const [sessionId, setSessionId] = useState(params.get("session") ?? "");
+  const [authenticated, setAuthenticated] = useState(false);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured) return;
+    let active = true;
+    void supabase.auth.getSession().then(({ data }) => {
+      if (active) setAuthenticated(Boolean(data.session));
+    });
+    const subscription = supabase.auth.onAuthStateChange(
+      (_event, authSession) => {
+        if (active) setAuthenticated(Boolean(authSession));
+      },
+    );
+    return () => {
+      active = false;
+      subscription.data.subscription.unsubscribe();
+    };
+  }, []);
 
   if (!isSupabaseConfigured) {
     return (
@@ -34,8 +52,8 @@ export default function App() {
   }
   return (
     <>
-      <Participant sessionId={sessionId} />
-      <ReactionDock sessionId={sessionId} canSend />
+      <Participant sessionId={sessionId} authenticated={authenticated} />
+      <ReactionDock sessionId={sessionId} canSend enabled={authenticated} />
     </>
   );
 }
