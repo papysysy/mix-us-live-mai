@@ -27,8 +27,8 @@ export const questions: readonly Question[] = [{
 },
 {
   id: "rap",
-  text: "Le rap c'est plutôt…",
-  choices: ["Oui", "Non"],
+  text: "Tu écoutes plutôt…",
+  choices: ["Aya Nakamura", "Justice"],
 },
 {
   id: "foot_rugby",
@@ -48,7 +48,7 @@ export const questions: readonly Question[] = [{
 {
   id: "pizza_crevette",
   text: "Sur ta pizza tu mets plutot…",
-  choices: ["Ananas", "Crevette"],
+  choices: ["Ananas", "Crevettes"],
 },
 {
   id: "huitre",
@@ -101,9 +101,9 @@ export const questions: readonly Question[] = [{
   choices: ["Une alarme", "Une série d’alarmes"],
 },
 {
-  id: "batterie",
-  text: "Ton téléphone est à 5 % : tu…",
-  choices: ["Cherches un chargeur", "Tentes ta chance"],
+  id: "Saucsisson",
+  text: "Quand tu commandes un saucisson…",
+  choices: ["Est-ce que vous avez du à l'ail ?!", "Justin Bridou et Cochonou"],
 },
 {
   id: "messages",
@@ -141,14 +141,14 @@ export const questions: readonly Question[] = [{
   choices: ["Un podcast", "Un message"],
 },
 {
-  id: "retard",
-  text: "Tu es en retard : tu préviens…",
-  choices: ["À l’heure", "Quand tu arrives"],
+  id: "diabolo",
+  text: "Diabolo…",
+  choices: ["Menthe", "Grenadine"],
 },
 {
   id: "karaoke",
   text: "Au karaoké, tu…",
-  choices: ["Prends le micro", "Encourages depuis ta place"],
+  choices: ["Prends le micro", "Sers les verres"],
 },
 ];
 
