@@ -432,6 +432,15 @@ input:focus {
   line-height: 1;
 }
 
+.launch-countdown .transition-message {
+  max-width: 34rem;
+  margin: 1.25rem auto 0;
+  color: var(--primary);
+  font-size: clamp(1rem, 3vw, 1.55rem);
+  font-weight: 800;
+  line-height: 1.35;
+}
+
 .result-group-number {
   display: grid;
   width: 6rem;

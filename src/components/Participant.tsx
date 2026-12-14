@@ -4,6 +4,7 @@ import { useGameSession } from "../hooks/useGameSession";
 import { useServerClock } from "../hooks/useServerClock";
 import { getQuestionAtPosition, questions } from "../questions";
 import { getGroupDescription, getGroupName } from "../groupNames";
+import { getTransitionMessage } from "../transitionMessages";
 import type { Answer, Participant as ParticipantRecord } from "../types";
 import { Card, Page, QuestionTimer, Spinner, Status } from "./Shared";
 
@@ -370,7 +371,7 @@ export default function Participant({
             <p>
               {session.question_index === 0
                 ? "La première question arrive pour tout le monde."
-                : "La prochaine question arrive pour tout le monde."}
+                : getTransitionMessage(session.id, session.question_index)}
             </p>
           </div>
         ) : (

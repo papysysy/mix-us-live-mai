@@ -7,6 +7,7 @@ import { useServerClock } from "../hooks/useServerClock";
 import { getOrderedQuestions, getQuestionAtPosition, questions } from "../questions";
 import { groupNames } from "../groupNames";
 import ReactionDock from "./ReactionDock";
+import { getTransitionMessage } from "../transitionMessages";
 import type {
   Answer,
   GroupAssignment,
@@ -458,6 +459,11 @@ export default function Organizer() {
                 <strong>
                   {Math.max(1, Math.ceil((new Date(session.question_started_at).getTime() - now) / 1000))}
                 </strong>
+                {session.question_index > 0 && (
+                  <p className="transition-message">
+                    {getTransitionMessage(session.id, session.question_index)}
+                  </p>
+                )}
               </div>
             ) : (
               <>
