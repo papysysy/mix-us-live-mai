@@ -275,6 +275,25 @@ export default function Organizer() {
     });
   }
 
+  async function endSessionEarly() {
+    if (
+      !sessionId ||
+      !window.confirm(
+        "Terminer le quiz maintenant ? La question courante et toutes les suivantes seront comptées comme sans réponse, puis les résultats seront affichés.",
+      )
+    ) {
+      return;
+    }
+    await runAction(async () => {
+      const { error: endError } = await supabase.rpc("end_game_session_early", {
+        p_session_id: sessionId,
+      });
+      if (endError) throw endError;
+      await reload();
+      await Promise.all([refreshParticipants(), refreshAnswers(), refreshGroups()]);
+    });
+  }
+
   async function resetSession() {
     if (
       !sessionId ||
@@ -492,6 +511,13 @@ export default function Organizer() {
               <span style={{ width: `${participants.length ? (currentAnswers / participants.length) * 100 : 0}%` }} />
             </div>
             <p>Aucun choix individuel n’est affiché avant la fin.</p>
+            <button
+              className="button button--danger button--large"
+              disabled={busy}
+              onClick={() => void endSessionEarly()}
+            >
+              Terminer la session en cours
+            </button>
           </Card>
         </div>
       )}

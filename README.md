@@ -178,6 +178,9 @@ Pour un domaine personnalisé, remplacez la valeur codée dans le workflow par
 4. Le démarrage enregistre une échéance commune trois secondes plus tard, puis la première question pendant 5 secondes.
 5. Chaque question reste ouverte 5 secondes, même si tous les participants ont répondu.
 6. Après l’échéance, PostgreSQL ajoute une ligne « sans réponse » aux personnes concernées, puis affiche pendant 5 secondes « Prochaine question » avec le compte à rebours.
+   Pour les tests, l’organisateur peut utiliser **Terminer la session en cours** :
+   toutes les questions restantes sont enregistrées sans réponse et les résultats
+   s’affichent immédiatement.
 7. L’organisateur voit les résultats agrégés. Les choix d’une personne ne sont jamais exposés aux autres participants.
 8. Avec au moins cinq personnes, il lance le calcul des cinq groupes.
 9. Dès que les groupes sont créés, chaque participant voit sur son propre écran uniquement son groupe et son nom. L’organisateur voit simultanément les cinq listes complètes.

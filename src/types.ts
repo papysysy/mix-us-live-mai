@@ -131,6 +131,10 @@ export type Database = {
         Args: { p_session_id: string };
         Returns: number;
       };
+      end_game_session_early: {
+        Args: { p_session_id: string };
+        Returns: string;
+      };
       finish_game_session: {
         Args: { p_session_id: string };
         Returns: string;
