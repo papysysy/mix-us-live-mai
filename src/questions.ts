@@ -11,14 +11,14 @@ export const questions: readonly Question[] = [{
   choices: ["Des bières", "Du saucisson"],
 },
 {
-  id: "team_chat_chien",
-  text: "Plutôt chat ou chien ",
-  choices: ["Chien", "Chat"],
+  id: "icebreaker",
+  text: "Au pot de depart du chef ",
+  choices: ["Tu vomis sur ses chaussures", "Tu bouches les WC"],
 },
 {
-  id: "passe_futur",
-  text: "Tu préfères voyager dans le …",
-  choices: ["Passé", "Futur"],
+  id: "EC",
+  text: "Tu préfères dire …",
+  choices: ["Ensemble Cohérent", "Equipe"],
 },
 {
   id: "gif",
