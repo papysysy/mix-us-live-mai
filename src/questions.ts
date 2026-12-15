@@ -18,7 +18,7 @@ export const questions: readonly Question[] = [{
 {
   id: "EC",
   text: "Tu préfères dire …",
-  choices: ["Ensemble Cohérent", "Equipe"],
+  choices: ["Ensemble Cohérent", "Equipe de domaine ou un truc comme ça je sais pas"],
 },
 {
   id: "gif",
