@@ -96,9 +96,9 @@ export const questions: readonly Question[] = [{
   choices: ["Une doudoune en été", "Des tongs en hiver"],
 },
 {
-  id: "alarmes",
-  text: "Pour te réveiller, tu mets…",
-  choices: ["Une alarme", "Une série d’alarmes"],
+  id: "scribe",
+  text: "Scribe c'est plutot…",
+  choices: ["Une bonne situation", "Une mauvaise situation"],
 },
 {
   id: "Saucsisson",
